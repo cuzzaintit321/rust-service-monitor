@@ -235,7 +235,11 @@ pub fn write_report(path: &Path, report: &Report) -> Result<(), String> {
     let mut file = options
         .open(path)
         .map_err(|e| format!("Cannot create report (existing files are not overwritten): {e}"))?;
-    if let Err(error) = file.write_all(&data).and_then(|_| file.write_all(b"\n")) {
+    if let Err(error) = file
+        .write_all(&data)
+        .and_then(|_| file.write_all(b"\n"))
+        .and_then(|_| file.sync_all())
+    {
         drop(file);
         let _ = fs::remove_file(path);
         return Err(format!("Report write failed: {error}"));

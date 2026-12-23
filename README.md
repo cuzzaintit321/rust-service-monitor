@@ -1,8 +1,21 @@
 # Rust Service Monitor
 
+[![Automated checks](https://github.com/cuzzaintit321/rust-service-monitor/actions/workflows/checks.yml/badge.svg)](https://github.com/cuzzaintit321/rust-service-monitor/actions/workflows/checks.yml)
+
 ![rust-service-monitor project banner](docs/project-banner.webp)
 
 A Rust CLI for concurrent HTTP/HTTPS endpoint checks, response-header timings, terminal results, and JSON reports. 
+
+## Engineering overview
+
+A concurrent Rust CLI that evaluates endpoint health against explicit timeout and expected-status rules, reports response-header timing and emits machine-readable results. Concurrency is bounded by implementation constraints; an endpoint check is not a full transaction or distributed availability guarantee.
+
+**Source map**
+
+- [`src`](src) — Concurrent monitoring implementation.
+- [`Cargo.toml`](Cargo.toml) — Dependencies and build metadata.
+- [`endpoints.example.json`](endpoints.example.json) — Sample configuration.
+- [`tests`](tests) — Regression cases.
 
 ## Build and run
 

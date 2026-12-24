@@ -1,8 +1,10 @@
 # Rust Service Monitor
 
+[![Automated checks](https://github.com/cuzzaintit321/rust-service-monitor/actions/workflows/checks.yml/badge.svg)](https://github.com/cuzzaintit321/rust-service-monitor/actions/workflows/checks.yml)
+
 ![rust-service-monitor project banner](docs/project-banner.webp)
 
-A Rust CLI for concurrent HTTP/HTTPS endpoint checks, response-header timings, terminal results, and JSON reports. 
+A Rust CLI for concurrent HTTP/HTTPS endpoint checks, response-header timings, terminal results, and JSON reports.
 
 ## Build and run
 
@@ -23,6 +25,22 @@ cargo run --release --locked -- endpoints.local.json
 
 Initial builds need internet access to download dependencies. `Cargo.lock` is included to lock the dependency resolution. The example targets the Support Case Tracker and Docker Deployment Lab on localhost; they must actually be running on ports 8777 and 8088. If they are stopped, failures are expected and do not mean the monitor itself is broken.
 
+### CLI options
+
+```text
+rust-service-monitor CONFIG.json [--timeout-seconds 5] [--workers 4] [--json NEW_FILE]
+rust-service-monitor --help | -h
+rust-service-monitor --version | -V
+```
+
+- `--timeout-seconds N`: Per-request timeout in seconds (`1`–`60`, default `5`).
+- `--workers N`: Concurrent worker threads (`1`–`8`, default `4`).
+- `--json NEW_FILE`: Write a JSON report to a new file (must not be empty, start with `-`, or already exist).
+- `--help`, `-h`: Print usage information and exit `0` (must be passed alone).
+- `--version`, `-V`: Print version and exit `0` (must be passed alone).
+
+Stdout writes handle `BrokenPipe` gracefully (e.g., piping output to `head -n 1` exits cleanly without panicking).
+
 ## Configure endpoints
 
 ```json
@@ -37,7 +55,7 @@ Initial builds need internet access to download dependencies. `Cargo.lock` is in
 }
 ```
 
-Endpoint names must be unique, 1–80 characters, without control characters. Configure 1–32 endpoints, with absolute HTTP/HTTPS URLs no longer than 2,048 bytes. `expected_statuses` defaults to `[200]`; configure 1–20 status codes. Unknown config fields are rejected to catch typos. Config input is capped at 1 MiB.
+Endpoint names must be unique, 1–80 characters, without control characters or leading/trailing whitespace. Configure 1–32 endpoints, with absolute HTTP/HTTPS URLs of 1–2,048 bytes and no whitespace or control characters. `expected_statuses` defaults to `[200]`; configure 1–20 status codes in `100..=599`. Unknown config fields are rejected to catch typos. Config input must be a regular file (symlinks, FIFOs, directories, sockets, and devices are rejected) and is capped at 1 MiB.
 
 URLs containing embedded credentials, query strings, or fragments are rejected. Authentication headers, request bodies, arbitrary HTTP methods, certificate bypasses, and port scanning are not supported. GET requests can still have side effects on poorly designed services; choose appropriate health endpoints you own or are authorized to test.
 
@@ -61,15 +79,21 @@ This is a **one-shot check**, not a daemon, a load test, a historical uptime ser
 
 ## Reports and exit codes
 
-JSON includes a schema version, batch-start Unix timestamp in milliseconds, ordered endpoint results, status or transport error, elapsed milliseconds, and pass/fail counts. Existing files are never overwritten; create the parent directory first. On Unix, new report files use mode `0600`. Windows permissions follow the containing directory's ACL. If a report write fails, endpoint results may already have been printed and the command exits 2.
+JSON includes a schema version, batch-start Unix timestamp in milliseconds, ordered endpoint results, status or transport error, elapsed milliseconds, and pass/fail counts. Existing files and symlinks are never overwritten; create the parent directory first. On Unix, new report files use mode `0600`. Windows permissions follow the containing directory's ACL. If a report write fails, endpoint results may already have been printed and the command exits 2.
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | All endpoints returned an expected status |
+| 0 | All endpoints returned an expected status (or `--help` / `--version` succeeded) |
 | 1 | One or more endpoint checks failed |
 | 2 | Invalid arguments/configuration, client setup failure, or report-file failure |
 
 Private hostnames, URLs, and endpoint names can reveal infrastructure details. Keep actual config in the ignored `endpoints.local.json`, other private files ending in `.local.json`, and reports under ignored `reports/`. Review outputs before sharing. Never commit credentials. The example names refer only to local portfolio apps; their availability is not asserted.
+
+## Security & Architecture
+
+- See [Architecture](docs/ARCHITECTURE.md) for component boundaries, concurrency model, and SSRF/trust-model considerations when running against untrusted configurations.
+- See [Security Policy](SECURITY.md) for vulnerability reporting and filesystem/TLS hardening details.
+- See [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md) for contributor workflow and release history.
 
 ## Test
 
@@ -77,9 +101,7 @@ Private hostnames, URLs, and endpoint names can reveal infrastructure details. K
 cargo test --locked
 ```
 
-During preparation, all ten integration tests passed, Rust formatting checks passed, and Clippy completed with warnings treated as errors. A separate local HTTPS smoke check confirmed that an untrusted self-signed certificate was rejected.
-
-Ten integration tests use temporary files and local TCP servers for expected/unexpected HTTP statuses, custom accepted statuses, redirect refusal, timeout behavior, concurrent result ordering, config validation/defaults, report serialization/overwrite protection, and CLI exit codes. They do not contact public services or validate behavior on every operating system. The GitHub Actions workflow repeats the test/build steps after publication; inspect its results before calling CI successful.
+Sixteen integration tests use temporary files, FIFOs/symlinks, and local TCP servers for expected/unexpected HTTP statuses, custom accepted statuses, redirect refusal, timeout behavior, concurrent result ordering, config validation/defaults/symlink-and-FIFO rejection, report serialization/overwrite-protection/`0600`-permissions, CLI flags, `BrokenPipe` handling, and CLI exit codes. They do not contact public services or validate behavior on every operating system. GitHub Actions ([`checks.yml`](.github/workflows/checks.yml)) verifies `rustfmt`, `clippy -D warnings`, `cargo test --locked`, `cargo build --release --locked`, `shellcheck publish.sh`, and CLI smoke tests on every push and pull request.
 
 ## Publish to GitHub
 

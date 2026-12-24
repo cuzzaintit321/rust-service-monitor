@@ -3,6 +3,9 @@ name = "rust-service-monitor"
 version = "0.1.0"
 edition = "2021"
 description = "Concurrent HTTP endpoint checks with timeouts and JSON reports"
+license-file = "LICENSE"
+readme = "README.md"
+repository = "https://github.com/cuzzaintit321/rust-service-monitor"
 publish = false
 
 [dependencies]

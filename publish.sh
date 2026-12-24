@@ -1,12 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd -- "$(dirname -- "$0")"
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+cd -- "${script_dir}" || exit 1
+
+for cmd in git gh; do
+    if ! command -v "${cmd}" >/dev/null 2>&1; then
+        printf 'Missing required command: %s\n' "${cmd}" >&2
+        exit 1
+    fi
+done
+
 gh auth status
 gh auth setup-git
-if [[ -e .git ]]; then echo 'Git checkout exists; review before publishing manually.'; exit 1; fi
-if gh repo view cuzzaintit321/rust-service-monitor >/dev/null 2>&1; then
-    echo 'Repository exists; review before publishing manually.'; exit 1
+
+if [[ -e .git ]]; then
+    echo 'Git checkout exists; review before publishing manually.' >&2
+    exit 1
 fi
+
+if gh repo view cuzzaintit321/rust-service-monitor >/dev/null 2>&1; then
+    echo 'Repository exists; review before publishing manually.' >&2
+    exit 1
+fi
+
 git init -b main
 git add .
 git -c user.name='Jason Edwards' \

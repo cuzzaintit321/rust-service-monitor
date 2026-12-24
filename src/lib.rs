@@ -59,7 +59,11 @@ pub fn validate(config: &Config) -> Result<(), String> {
         if endpoint.url.is_empty() || endpoint.url.len() > MAX_URL_BYTES {
             return Err("Endpoint URL must be 1–2048 bytes".into());
         }
-        if endpoint.url.chars().any(|ch| ch.is_control() || ch.is_whitespace()) {
+        if endpoint
+            .url
+            .chars()
+            .any(|ch| ch.is_control() || ch.is_whitespace())
+        {
             return Err("Whitespace and control characters are not allowed in URLs".into());
         }
         let url = Url::parse(&endpoint.url).map_err(|_| "Invalid endpoint URL")?;
@@ -259,7 +263,10 @@ pub fn write_report(path: &Path, report: &Report) -> Result<(), String> {
     if path.as_os_str().is_empty() {
         return Err("Report path must not be empty".into());
     }
-    if let Some(parent) = path.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+    if let Some(parent) = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+    {
         let parent_meta = fs::metadata(parent)
             .map_err(|e| format!("Cannot inspect report parent directory: {e}"))?;
         if !parent_meta.is_dir() {

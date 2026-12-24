@@ -442,7 +442,11 @@ fn cli_help_version_and_argument_validation() {
         vec!["--version".into(), "extra".into()],
         vec![config.to_string_lossy().into(), "--help".into()],
         vec![config.to_string_lossy().into(), "extra.json".into()],
-        vec![config.to_string_lossy().into(), "--json".into(), "-bad".into()],
+        vec![
+            config.to_string_lossy().into(),
+            "--json".into(),
+            "-bad".into(),
+        ],
         vec![config.to_string_lossy().into(), "--json".into(), "".into()],
         vec![config.to_string_lossy().into(), "--json".into()],
         vec![
@@ -452,7 +456,11 @@ fn cli_help_version_and_argument_validation() {
             "--workers".into(),
             "2".into(),
         ],
-        vec![config.to_string_lossy().into(), "--timeout-seconds".into(), "+5".into()],
+        vec![
+            config.to_string_lossy().into(),
+            "--timeout-seconds".into(),
+            "+5".into(),
+        ],
     ];
 
     for args in invalid_invocations {

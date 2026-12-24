@@ -54,7 +54,10 @@ fn execute(args: &[String]) -> Result<i32, String> {
         if !option.starts_with('-') {
             return Err(format!("Unexpected positional argument: {option}"));
         }
-        if !matches!(option.as_str(), "--timeout-seconds" | "--workers" | "--json") {
+        if !matches!(
+            option.as_str(),
+            "--timeout-seconds" | "--workers" | "--json"
+        ) {
             return Err(format!("Unknown option: {option}"));
         }
         if !seen.insert(option.as_str()) {
@@ -68,13 +71,17 @@ fn execute(args: &[String]) -> Result<i32, String> {
                 if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
                     return Err("Timeout must be a positive integer".into());
                 }
-                timeout = value.parse().map_err(|_| "Timeout must be a positive integer")?;
+                timeout = value
+                    .parse()
+                    .map_err(|_| "Timeout must be a positive integer")?;
             }
             "--workers" => {
                 if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
                     return Err("Workers must be a positive integer".into());
                 }
-                workers = value.parse().map_err(|_| "Workers must be a positive integer")?;
+                workers = value
+                    .parse()
+                    .map_err(|_| "Workers must be a positive integer")?;
             }
             "--json" => {
                 if value.is_empty() || value.starts_with('-') {
